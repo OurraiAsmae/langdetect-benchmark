@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LangDetect — Identification automatique de la langue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#accueil" class="brand" data-nav="accueil">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18"></path>
+            <path d="M12 3a13.5 13.5 0 0 1 0 18"></path>
+            <path d="M12 3a13.5 13.5 0 0 0 0 18"></path>
+          </svg>
+        </span>
+        <span class="brand-name">LangDetect</span>
+      </a>
+
+      <nav class="nav" aria-label="Navigation principale">
+        <button class="nav-link active" data-nav="accueil" type="button">Accueil</button>
+        <button class="nav-link" data-nav="detection" type="button">Détection</button>
+        <button class="nav-link" data-nav="fichiers" type="button">Analyse de fichiers</button>
+        <button class="nav-link" data-nav="resultats" type="button">Résultats</button>
+        <button class="nav-link" data-nav="apropos" type="button">À propos</button>
+      </nav>
+
+      <div class="status-pill {{ 'status-ready' if model_ready else 'status-missing' }}">
+        <span class="status-dot"></span>
+        <span>{{ 'Modèle prêt' if model_ready else 'Modèle non chargé' }}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    {% if not model_ready %}
+    <div class="notice-banner" role="alert">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>Les fichiers du modèle DistilBERT entraîné sont absents. L'onglet Résultats reste consultable ; ajoutez l'export du notebook pour activer l'inférence.</span>
+    </div>
+    {% endif %}
+
+    <!-- ACCUEIL -->
+    <section id="section-accueil" class="page-section active">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <span class="eyebrow">NLP &amp; Modèles Multilingues</span>
+          <h1>Every language tells a story.</h1>
+          <p class="hero-lead">
+            LangDetect identifie automatiquement la langue d'un texte parmi 17 langues grâce à un modèle
+            DistilBERT multilingue fine-tuné, issu d'une étude expérimentale complète en traitement automatique du langage.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-nav="detection">
+              Analyser un texte
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="btn btn-secondary" data-nav="resultats">
+              Consulter l'étude
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <svg class="world-illustration" viewBox="0 0 360 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="180" cy="142" r="96" fill="#FFFCF9" stroke="#D1A093" stroke-width="1.4"/>
+            <ellipse cx="180" cy="142" rx="46" ry="96" stroke="#DFC4B8" stroke-width="1.2"/>
+            <ellipse cx="180" cy="142" rx="82" ry="96" stroke="#EDD9D0" stroke-width="1.1"/>
+            <path d="M86 142H274" stroke="#DFC4B8" stroke-width="1.2"/>
+            <path d="M98 102C125 112 235 112 262 102" stroke="#E5D7CE" stroke-width="1.2"/>
+            <path d="M98 182C125 172 235 172 262 182" stroke="#E5D7CE" stroke-width="1.2"/>
+
+            <g class="glyph-tag">
+              <rect x="28" y="54" width="60" height="34" rx="17" fill="#FFFCF9" stroke="#D1A093" stroke-width="1.2"/>
+              <text x="58" y="76" text-anchor="middle" fill="#302723" font-family="DM Sans, sans-serif" font-size="13" font-weight="600">Aa</text>
+            </g>
+            <g class="glyph-tag">
+              <rect x="266" y="48" width="62" height="34" rx="17" fill="#B76E5C"/>
+              <text x="297" y="70" text-anchor="middle" fill="#FFFCF9" font-family="DM Sans, sans-serif" font-size="14" font-weight="600">ع</text>
+            </g>
+            <g class="glyph-tag">
+              <rect x="278" y="148" width="58" height="34" rx="17" fill="#FFFCF9" stroke="#D1A093" stroke-width="1.2"/>
+              <text x="307" y="170" text-anchor="middle" fill="#B76E5C" font-family="DM Sans, sans-serif" font-size="13" font-weight="600">Ж</text>
+            </g>
+            <g class="glyph-tag">
+              <rect x="24" y="170" width="60" height="34" rx="17" fill="#FFFCF9" stroke="#D1A093" stroke-width="1.2"/>
+              <text x="54" y="192" text-anchor="middle" fill="#B76E5C" font-family="DM Sans, sans-serif" font-size="13" font-weight="600">Δ</text>
+            </g>
+            <g class="glyph-tag">
+              <rect x="118" y="218" width="62" height="32" rx="16" fill="#D1A093"/>
+              <text x="149" y="239" text-anchor="middle" fill="#FFFCF9" font-family="DM Sans, sans-serif" font-size="13" font-weight="600">ह</text>
+            </g>
+            <g class="glyph-tag">
+              <rect x="206" y="206" width="60" height="32" rx="16" fill="#FFFCF9" stroke="#D1A093" stroke-width="1.2"/>
+              <text x="236" y="227" text-anchor="middle" fill="#302723" font-family="DM Sans, sans-serif" font-size="13" font-weight="600">த</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <article class="stat-card">
+          <span class="stat-value">17</span>
+          <span class="stat-label">Langues reconnues</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-value">99,42 %</span>
+          <span class="stat-label">Accuracy sur le jeu de test</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-value">10 257</span>
+          <span class="stat-label">Textes étudiés après nettoyage</span>
+        </article>
+      </div>
+
+      {% if languages_list %}
+      <div class="card languages-showcase">
+        <div class="card-header-inline">
+          <h2>Langues prises en charge</h2>
+          <span class="muted-caption">Modèle DistilBERT multilingue fine-tuné</span>
+        </div>
+        <div class="pill-cloud">
+          {% for lang in languages_list %}
+          <span class="lang-chip">
+            <span class="lang-chip-code">{{ lang.code }}</span>
+            <span>{{ lang.fr }}</span>
+          </span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- DETECTION DE LANGUE -->
+    <section id="section-detection" class="page-section">
+      <div class="section-heading">
+        <span class="eyebrow">Analyse instantanée</span>
+        <h2>Détection de langue</h2>
+        <p>Saisissez un texte libre ou choisissez un exemple. Le texte original est analysé directement par le tokenizer de DistilBERT.</p>
+      </div>
+
+      <div class="detection-grid">
+        <div class="card input-card">
+          <div class="card-header-inline">
+            <label for="text-input" class="field-label">Texte à analyser</label>
+            <span id="char-counter" class="char-counter">0 caractère</span>
+          </div>
+
+          <textarea
+            id="text-input"
+            class="text-input"
+            rows="7"
+            placeholder="Écrivez ou collez un extrait dans l'une des 17 langues..."
+          ></textarea>
+
+          <div class="examples-block">
+            <span class="examples-label">Exemples :</span>
+            <div class="examples-list">
+              {% for ex in examples %}
+              <button
+                type="button"
+                class="example-pill"
+                data-example="{{ ex.text }}"
+              >{{ ex.label }}</button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="input-actions">
+            <button id="btn-analyze" type="button" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <span>Analyser le texte</span>
+            </button>
+            <button id="btn-clear" type="button" class="btn btn-ghost">Effacer</button>
+          </div>
+          <p id="detect-error" class="inline-error hidden"></p>
+        </div>
+
+        <div class="card result-card">
+          <div id="result-empty" class="result-empty">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 8l6 6"></path>
+                <path d="M4 14l6-6 2-3"></path>
+                <path d="M2 5h12"></path>
+                <path d="M7 2h1"></path>
+                <path d="M22 22l-5-10-5 10"></path>
+                <path d="M14 18h6"></path>
+              </svg>
+            </div>
+            <h3>En attente d'un texte</h3>
+            <p>La langue identifiée, le score de confiance réel et les trois meilleures prédictions s'afficheront ici.</p>
+          </div>
+
+          <div id="result-content" class="result-content hidden">
+            <div class="result-top">
+              <div>
+                <span class="result-eyebrow">Langue détectée</span>
+                <div class="result-lang-row">
+                  <h3 id="res-language">—</h3>
+                  <span id="res-code" class="code-badge">—</span>
+                </div>
+                <span id="res-raw-label" class="muted-caption"></span>
+              </div>
+              <div class="confidence-box">
+                <span class="result-eyebrow">Confiance</span>
+                <strong id="res-confidence" class="confidence-value">—</strong>
+                <span id="res-latency" class="muted-caption">—</span>
+              </div>
+            </div>
+
+            <div id="res-warnings" class="warnings-stack hidden"></div>
+
+            <div class="top3-block">
+              <div class="card-header-inline">
+                <span class="field-label">Trois meilleures prédictions</span>
+              </div>
+              <div id="top3-bars" class="bar-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYSE DE FICHIERS -->
+    <section id="section-fichiers" class="page-section">
+      <div class="section-heading">
+        <span class="eyebrow">Traitement par lot</span>
+        <h2>Analyse de fichiers</h2>
+        <p>Importez un fichier CSV ou TXT (un texte par ligne), vérifiez l'aperçu puis exportez les prédictions au format CSV.</p>
+      </div>
+
+      <div class="card upload-card">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Zone d'importation de fichier CSV ou TXT">
+          <input id="file-input" type="file" accept=".csv,.txt" hidden>
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <p class="dropzone-title">Déposez votre fichier CSV ou TXT ici, ou cliquez pour parcourir</p>
+          <p class="dropzone-sub">Encodage UTF-8 recommandé — jusqu'à 16 Mo</p>
+        </div>
+
+        <p id="batch-error" class="inline-error hidden"></p>
+
+        <div id="preview-panel" class="preview-panel hidden">
+          <div class="preview-toolbar">
+            <div class="file-meta">
+              <strong id="preview-filename">—</strong>
+              <span id="preview-count" class="muted-caption">—</span>
+            </div>
+            <div id="column-selector-wrap" class="column-selector hidden">
+              <label for="column-select">Colonne texte</label>
+              <select id="column-select"></select>
+            </div>
+            <button id="btn-run-batch" type="button" class="btn btn-primary">Lancer l'analyse</button>
+          </div>
+
+          <div class="table-wrap">
+            <table id="preview-table" class="editorial-table"></table>
+          </div>
+        </div>
+      </div>
+
+      <div id="batch-results" class="batch-results hidden">
+        <div class="batch-kpis">
+          <div class="stat-card">
+            <span id="batch-total" class="stat-value">—</span>
+            <span class="stat-label">Textes analysés</span>
+          </div>
+          <div class="stat-card">
+            <span id="batch-time" class="stat-value">—</span>
+            <span class="stat-label">Temps total</span>
+          </div>
+          <div class="stat-card">
+            <span id="batch-avg" class="stat-value">—</span>
+            <span class="stat-label">Latence moyenne</span>
+          </div>
+        </div>
+
+        <div class="batch-grid">
+          <div class="card">
+            <div class="card-header-inline">
+              <h3>Distribution des langues</h3>
+            </div>
+            <div id="batch-distribution" class="bar-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-inline">
+              <h3>Prédictions détaillées</h3>
+              <button id="btn-export-csv" type="button" class="btn btn-secondary btn-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Exporter CSV</span>
+              </button>
+            </div>
+            <p id="batch-truncated-note" class="muted-caption hidden"></p>
+            <div class="table-wrap table-scroll">
+              <table class="editorial-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Texte</th>
+                    <th>Langue</th>
+                    <th>Code</th>
+                    <th>Confiance</th>
+                  </tr>
+                </thead>
+                <tbody id="batch-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTATS EXPERIMENTAUX -->
+    <section id="section-resultats" class="page-section">
+      <div class="section-heading">
+        <span class="eyebrow">Évaluation scientifique</span>
+        <h2>Résultats expérimentaux</h2>
+        <p>Quatre expérimentations progressives sur validation, suivies d'une évaluation finale sur le jeu de test indépendant (1 539 textes).</p>
+      </div>
+
+      <div class="final-banner card">
+        <div class="final-banner-copy">
+          <span class="eyebrow">Modèle final retenu</span>
+          <h3>DistilBERT multilingue fine-tuné</h3>
+          <p>
+            Évalué une seule fois sur les 1 539 textes du jeu de test indépendant :
+            <strong>1 530 textes correctement classés</strong> et seulement <strong>9 erreurs</strong>.
+          </p>
+        </div>
+        <div class="final-metrics-grid">
+          <div class="mini-metric">
+            <span class="mini-value">99,42 %</span>
+            <span class="mini-label">Accuracy</span>
+          </div>
+          <div class="mini-metric">
+            <span class="mini-value">99,49 %</span>
+            <span class="mini-label">Precision macro</span>
+          </div>
+          <div class="mini-metric">
+            <span class="mini-value">99,46 %</span>
+            <span class="mini-label">Recall macro</span>
+          </div>
+          <div class="mini-metric">
+            <span class="mini-value">99,47 %</span>
+            <span class="mini-label">F1-score macro</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="experiments-grid">
+        {% for exp in experimental_data.experiments %}
+        <article class="card experiment-card">
+          <div class="exp-header">
+            <span class="exp-num">{{ exp.number }}</span>
+            <div>
+              <h3>{{ exp.title }}</h3>
+              <span class="muted-caption">{{ exp.scope }}</span>
+            </div>
+          </div>
+
+          <div class="exp-chart" data-experiment="{{ exp.id }}">
+            {% for row in exp.rows %}
+            <div class="exp-bar-row">
+              <div class="exp-bar-meta">
+                <span class="exp-method {{ 'is-best' if row.best else '' }}">{{ row.method }}</span>
+                <span class="exp-score">{{ '%.2f'|format(row.f1)|replace('.', ',') }} %</span>
+              </div>
+              <div class="bar-track">
+                <div
+                  class="bar-fill {{ 'bar-terracotta' if row.best else ('bar-dusty' if loop.index == 2 else 'bar-rose') }}"
+                  style="width: {{ ((row.f1 - 94.0) / 6.0 * 100.0)|round(1) if row.f1 > 94.0 else 10 }}%;"
+                ></div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="table-wrap">
+            <table class="editorial-table compact-table">
+              <thead>
+                <tr>
+                  <th>Méthode</th>
+                  <th>Acc.</th>
+                  <th>Prec.</th>
+                  <th>Rec.</th>
+                  <th>F1</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in exp.rows %}
+                <tr class="{{ 'row-highlight' if row.best else '' }}">
+                  <td>{{ row.method }}</td>
+                  <td>{{ '%.2f'|format(row.accuracy)|replace('.', ',') }} %</td>
+                  <td>{{ '%.2f'|format(row.precision)|replace('.', ',') }} %</td>
+                  <td>{{ '%.2f'|format(row.recall)|replace('.', ',') }} %</td>
+                  <td><strong>{{ '%.2f'|format(row.f1)|replace('.', ',') }} %</strong></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <p class="exp-interpretation">{{ exp.interpretation }}</p>
+        </article>
+        {% endfor %}
+      </div>
+
+      <div class="card confusion-card">
+        <div class="card-header-inline">
+          <div>
+            <h3>Matrice de confusion — Jeu de test indépendant</h3>
+            <span class="muted-caption">DistilBERT fine-tuné sur 1 539 textes (17 langues, 1 530 corrects, 9 erreurs)</span>
+          </div>
+        </div>
+        <div class="confusion-frame">
+          <img
+            src="{{ url_for('static', filename='img/confusion_matrix.png') }}"
+            alt="Matrice de confusion du modèle DistilBERT fine-tuné sur les 17 langues"
+            loading="lazy"
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- A PROPOS -->
+    <section id="section-apropos" class="page-section">
+      <div class="section-heading">
+        <span class="eyebrow">Démarche académique</span>
+        <h2>À propos du projet</h2>
+        <p>Projet académique du module NLP et IA générative dédié à l'identification automatique de la langue d'un texte.</p>
+      </div>
+
+      <div class="about-grid">
+        <article class="card about-card">
+          <h3>Jeu de données</h3>
+          <p>
+            Le projet s'appuie sur le <strong>Language Detection Dataset</strong> de Basil Saji. Après suppression des
+            valeurs manquantes, des doublons insensibles à la casse et des textes aux étiquettes contradictoires, le corpus
+            compte <strong>10 257 textes</strong> répartis sur <strong>17 langues</strong>.
+          </p>
+          <p>
+            Le découpage stratifié (graine fixe 42) produit 7 179 textes d'entraînement (70 %), 1 539 textes de validation
+            (15 %) et 1 539 textes de test indépendant (15 %).
+          </p>
+        </article>
+
+        <article class="card about-card">
+          <h3>Méthodologie</h3>
+          <p>
+            Toutes les décisions de modélisation ont été prises exclusivement sur le jeu de validation selon le
+            <strong>F1-score macro</strong>, qui accorde le même poids à chacune des 17 langues.
+          </p>
+          <p>
+            Après comparaison du prétraitement, de quatre vectorisations et de quatre familles de classifieurs,
+            DistilBERT multilingue fine-tuné a été retenu. Il reçoit le texte original via son propre tokenizer
+            (longueur maximale de 128 tokens), sans TF-IDF ni nettoyage classique.
+          </p>
+        </article>
+
+        <article class="card about-card">
+          <h3>Technologies utilisées</h3>
+          <ul class="clean-list">
+            <li><strong>Modèle &amp; NLP :</strong> PyTorch, Hugging Face Transformers (<code>distilbert-base-multilingual-cased</code>), Datasets.</li>
+            <li><strong>Expérimentations classiques :</strong> Scikit-Learn (TF-IDF, Bag-of-Words, Logistic Regression, Random Forest), Gensim (Word2Vec).</li>
+            <li><strong>Application web :</strong> Flask, HTML5, CSS3, JavaScript natif et Pandas pour le traitement de fichiers.</li>
+          </ul>
+        </article>
+
+        <article class="card about-card">
+          <h3>Limites identifiées</h3>
+          <ul class="clean-list">
+            <li>Périmètre fermé aux <strong>17 langues</strong> présentes dans le corpus d'apprentissage.</li>
+            <li>Fiabilité réduite sur les textes très courts (moins de 10 caractères), les noms propres isolés ou les fautes multiples.</li>
+            <li>Absence de gestion native des textes mélangeant plusieurs langues (code-switching).</li>
+            <li>Performances mesurées sur une source unique : une évaluation sur des corpus externes reste nécessaire pour confirmer la généralisation.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>LangDetect — Projet NLP &amp; IA générative</span>
+      <span>DistilBERT multilingue fine-tuné · 17 langues</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

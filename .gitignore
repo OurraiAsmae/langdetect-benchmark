@@ -1,0 +1,32 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# --- Environnements virtuels ---
+.venv/
+venv/
+env/
+
+# --- Jupyter & Colab ---
+.ipynb_checkpoints/
+
+# --- Configuration & OS ---
+.env
+.DS_Store
+Thumbs.db
+
+# --- Données & Modèles (conserver la structure via .gitkeep) ---
+data/*
+!data/.gitkeep
+
+models/*
+!models/.gitkeep
+# Décommenter la ligne ci-dessous pour versionner le mapping des labels :
+# !models/id2label.json
+
+# Artéfacts exportés (poids volumineux)
+artifacts/
+language_detection_export/
